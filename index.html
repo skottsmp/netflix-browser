@@ -4,16 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#141414">
+  <meta name="theme-color" content="#080808">
 
   <title>Netflix</title>
+
   <link rel="stylesheet" href="./style.css">
 </head>
+
 <body>
 
   <!-- LOADING SCREEN -->
   <div id="loading">
-    <video id="intro" autoplay playsinline>
+    <video id="intro" autoplay playsinline preload="auto">
       <source src="./video.mp4" type="video/mp4">
     </video>
   </div>
@@ -31,6 +33,7 @@
   <!-- NETFLIX HOME -->
   <main id="app" class="hidden">
 
+    <!-- HEADER -->
     <header>
       <div class="logo">NETFLIX</div>
 
@@ -41,9 +44,10 @@
         <a href="#series">Series</a>
       </nav>
 
-      <div class="profile">K</div>
+      <div class="profile" title="Killa Cloud TV">K</div>
     </header>
 
+    <!-- HERO -->
     <section class="hero">
       <div class="hero-content">
 
@@ -57,49 +61,164 @@
         </p>
 
         <button onclick="playTrailer()">▶ PLAY</button>
-        <button class="more" onclick="showInfo()">ⓘ MORE INFO</button>
+
+        <button class="more" onclick="showInfo()">
+          ⓘ MORE INFO
+        </button>
 
       </div>
     </section>
 
+    <!-- MOVIE CATALOG -->
     <section class="catalog">
 
       <h2 id="trending">Trending Now</h2>
 
       <div class="cards">
-        <div class="movie" style="--bg:#632b39">01</div>
-        <div class="movie" style="--bg:#173d53">02</div>
-        <div class="movie" style="--bg:#493a64">03</div>
-        <div class="movie" style="--bg:#76512c">04</div>
-        <div class="movie" style="--bg:#285044">05</div>
+
+        <div class="movie-card" onclick="openMovie(0)">
+          <img
+            src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?w=500"
+            alt="Big Buck Bunny">
+          <div class="movie-info">
+            <h3>Big Buck Bunny</h3>
+            <p>Animation · 2008</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
+        <div class="movie-card" onclick="openMovie(1)">
+          <img
+            src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500"
+            alt="Sintel">
+          <div class="movie-info">
+            <h3>Sintel</h3>
+            <p>Fantasy · 2010</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
+        <div class="movie-card" onclick="openMovie(2)">
+          <img
+            src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=500"
+            alt="Tears of Steel">
+          <div class="movie-info">
+            <h3>Tears of Steel</h3>
+            <p>Sci-Fi · 2012</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
       </div>
 
       <h2 id="movies">Popular Movies</h2>
 
       <div class="cards">
-        <div class="movie" style="--bg:#382d48">06</div>
-        <div class="movie" style="--bg:#5a2929">07</div>
-        <div class="movie" style="--bg:#244c5b">08</div>
-        <div class="movie" style="--bg:#64512c">09</div>
-        <div class="movie" style="--bg:#354c35">10</div>
+
+        <div class="movie-card" onclick="openMovie(0)">
+          <img
+            src="https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500"
+            alt="Big Buck Bunny">
+          <div class="movie-info">
+            <h3>Big Buck Bunny</h3>
+            <p>Animation · 2008</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
+        <div class="movie-card" onclick="openMovie(1)">
+          <img
+            src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500"
+            alt="Sintel">
+          <div class="movie-info">
+            <h3>Sintel</h3>
+            <p>Fantasy · 2010</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
+        <div class="movie-card" onclick="openMovie(2)">
+          <img
+            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500"
+            alt="Tears of Steel">
+          <div class="movie-info">
+            <h3>Tears of Steel</h3>
+            <p>Sci-Fi · 2012</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
       </div>
 
       <h2 id="series">Popular Series</h2>
 
       <div class="cards">
-        <div class="movie" style="--bg:#55354b">11</div>
-        <div class="movie" style="--bg:#34435e">12</div>
-        <div class="movie" style="--bg:#65402b">13</div>
-        <div class="movie" style="--bg:#344e49">14</div>
-        <div class="movie" style="--bg:#493d64">15</div>
+
+        <div class="movie-card" onclick="openMovie(0)">
+          <img
+            src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500"
+            alt="Big Buck Bunny">
+          <div class="movie-info">
+            <h3>Big Buck Bunny</h3>
+            <p>Animation · 2008</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
+        <div class="movie-card" onclick="openMovie(1)">
+          <img
+            src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=500"
+            alt="Sintel">
+          <div class="movie-info">
+            <h3>Sintel</h3>
+            <p>Fantasy · 2010</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
+        <div class="movie-card" onclick="openMovie(2)">
+          <img
+            src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?w=500"
+            alt="Tears of Steel">
+          <div class="movie-info">
+            <h3>Tears of Steel</h3>
+            <p>Sci-Fi · 2012</p>
+            <button>▶ PLAY</button>
+          </div>
+        </div>
+
       </div>
 
     </section>
 
-    <footer>NETFLIX</footer>
+    <!-- FOOTER -->
+    <footer>
+      NETFLIX
+    </footer>
 
   </main>
 
+  <!-- VIDEO PLAYER -->
+  <div id="player">
+
+    <button
+      id="closePlayer"
+      onclick="closeMovie()"
+      aria-label="Close player">
+      ✕
+    </button>
+
+    <video
+      id="moviePlayer"
+      controls
+      playsinline>
+    </video>
+
+    <div id="movieTitle"></div>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
   <script src="./script.js"></script>
 
 </body>
