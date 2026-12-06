@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netflix</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="loading">
+    <video id="intro" autoplay playsinline>
+      <source src="video.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <main id="app" class="hidden">
+    <header>
+      <div class="logo">NETFLIX</div>
+      <nav>
+        <a href="#">Home</a>
+        <a href="#trending">Trending</a>
+        <a href="#movies">Movies</a>
+        <a href="#series">Series</a>
+      </nav>
+      <div class="profile">N</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <p class="tag">N SERIES ORIGINAL</p>
+        <h1>THE NEXT<br>CHAPTER</h1>
+        <p class="description">
+          Discover your next favorite story.
+          Entertainment starts here.
+        </p>
+        <button onclick="playTrailer()">▶ PLAY</button>
+        <button class="more" onclick="showInfo()">ⓘ MORE INFO</button>
+      </div>
+    </section>
+
+    <section class="catalog" id="trending">
+      <h2>Trending Now</h2>
+      <div class="cards">
+        <div class="movie" style="--bg:#632b39">01</div>
+        <div class="movie" style="--bg:#173d53">02</div>
+        <div class="movie" style="--bg:#493a64">03</div>
+        <div class="movie" style="--bg:#76512c">04</div>
+        <div class="movie" style="--bg:#285044">05</div>
+      </div>
+
+      <h2 id="movies">Popular Movies</h2>
+      <div class="cards">
+        <div class="movie" style="--bg:#382d48">06</div>
+        <div class="movie" style="--bg:#5a2929">07</div>
+        <div class="movie" style="--bg:#244c5b">08</div>
+        <div class="movie" style="--bg:#64512c">09</div>
+        <div class="movie" style="--bg:#354c35">10</div>
+      </div>
+
+      <h2 id="series">Popular Series</h2>
+      <div class="cards">
+        <div class="movie" style="--bg:#55354b">11</div>
+        <div class="movie" style="--bg:#34435e">12</div>
+        <div class="movie" style="--bg:#65402b">13</div>
+        <div class="movie" style="--bg:#344e49">14</div>
+        <div class="movie" style="--bg:#493d64">15</div>
+      </div>
+    </section>
+
+    <footer>NETFLIX BROWSER DEMO</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
