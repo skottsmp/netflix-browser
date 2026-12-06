@@ -4,44 +4,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Netflix</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#080808">
+
+  <title>Killa Cloud TV</title>
+
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
+  <!-- LOADING SCREEN -->
   <div id="loading">
     <video id="intro" autoplay playsinline>
-      <source src="video.mp4" type="video/mp4">
+      <source src="./video.mp4" type="video/mp4">
     </video>
   </div>
 
+  <!-- PROFILE SELECTION -->
+  <div id="profiles" class="hidden">
+    <h1>Who's watching?</h1>
+
+    <div class="profile-card" onclick="selectProfile()">
+      <div class="profile-avatar">K</div>
+      <p>Killa Cloud</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
   <main id="app" class="hidden">
+
     <header>
-      <div class="logo">NETFLIX</div>
+      <div class="logo">KILLA CLOUD TV</div>
+
       <nav>
         <a href="#">Home</a>
         <a href="#trending">Trending</a>
         <a href="#movies">Movies</a>
         <a href="#series">Series</a>
       </nav>
-      <div class="profile">N</div>
+
+      <div class="profile">K</div>
     </header>
 
     <section class="hero">
       <div class="hero-content">
-        <p class="tag">N SERIES ORIGINAL</p>
+
+        <p class="tag">KILLA CLOUD ORIGINAL</p>
+
         <h1>THE NEXT<br>CHAPTER</h1>
+
         <p class="description">
           Discover your next favorite story.
           Entertainment starts here.
         </p>
+
         <button onclick="playTrailer()">▶ PLAY</button>
         <button class="more" onclick="showInfo()">ⓘ MORE INFO</button>
+
       </div>
     </section>
 
-    <section class="catalog" id="trending">
-      <h2>Trending Now</h2>
+    <section class="catalog">
+
+      <h2 id="trending">Trending Now</h2>
+
       <div class="cards">
         <div class="movie" style="--bg:#632b39">01</div>
         <div class="movie" style="--bg:#173d53">02</div>
@@ -51,6 +76,7 @@
       </div>
 
       <h2 id="movies">Popular Movies</h2>
+
       <div class="cards">
         <div class="movie" style="--bg:#382d48">06</div>
         <div class="movie" style="--bg:#5a2929">07</div>
@@ -60,6 +86,7 @@
       </div>
 
       <h2 id="series">Popular Series</h2>
+
       <div class="cards">
         <div class="movie" style="--bg:#55354b">11</div>
         <div class="movie" style="--bg:#34435e">12</div>
@@ -67,11 +94,14 @@
         <div class="movie" style="--bg:#344e49">14</div>
         <div class="movie" style="--bg:#493d64">15</div>
       </div>
+
     </section>
 
-    <footer>NETFLIX BROWSER DEMO</footer>
+    <footer>KILLA CLOUD TV</footer>
+
   </main>
 
-  <script src="script.js"></script>
+  <script src="./script.js"></script>
+
 </body>
 </html>
