@@ -1,146 +1,126 @@
 
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
+
   <title>Netflix</title>
-  <link rel="stylesheet" href="./style.css">
 
-  <style>
-    .catalog .cards {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      padding: 12px 0 24px;
-      align-items: flex-start;
-    }
-
-    .movie-card {
-      flex: 0 0 180px;
-      width: 180px;
-      min-width: 180px;
-      height: 270px;
-      position: relative;
-      overflow: hidden;
-      border-radius: 5px;
-      background: #222;
-      cursor: pointer;
-    }
-
-    .movie-card img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .movie-info {
-      position: absolute;
-      inset: auto 0 0;
-      padding: 35px 10px 12px;
-      background: linear-gradient(transparent, rgba(0,0,0,.95));
-      color: white;
-      opacity: 0;
-      transition: opacity .2s;
-    }
-
-    .movie-card:hover .movie-info {
-      opacity: 1;
-    }
-
-    .movie-info h3 {
-      font-size: 15px;
-      margin: 0 0 5px;
-    }
-
-    .movie-info p {
-      font-size: 12px;
-      margin: 0 0 8px;
-    }
-
-    .movie-info button {
-      cursor: pointer;
-    }
-
-    .catalog-status {
-      color: #aaa;
-      padding: 12px 0 25px;
-    }
-  </style>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css?v=3">
 </head>
 
 <body>
 
+  <!-- INTRO VIDEO -->
   <div id="loading">
     <video id="intro" autoplay playsinline preload="auto">
       <source src="./video.mp4" type="video/mp4">
     </video>
   </div>
 
+  <!-- PROFILE SELECTION -->
   <div id="profiles" class="hidden">
     <h1>Who's watching?</h1>
+
     <div class="profile-card" onclick="selectProfile()">
       <div class="profile-avatar">K</div>
       <p>Killa Cloud TV</p>
     </div>
   </div>
 
+  <!-- NETFLIX HOME -->
   <main id="app" class="hidden">
 
+    <!-- HEADER -->
     <header>
       <div class="logo">NETFLIX</div>
+
       <nav>
         <a href="#">Home</a>
         <a href="#trending">Trending</a>
         <a href="#movies">Movies</a>
-        <a href="#series">Series</a>
+        <a href="#series">More</a>
       </nav>
+
       <div class="profile" title="Killa Cloud TV">K</div>
     </header>
 
+    <!-- HERO -->
     <section class="hero">
       <div class="hero-content">
+
         <p class="tag">N SERIES ORIGINAL</p>
+
         <h1>THE NEXT<br>CHAPTER</h1>
+
         <p class="description">
           Discover your next favorite story.
           Entertainment starts here.
         </p>
+
         <button onclick="playTrailer()">▶ PLAY</button>
-        <button class="more" onclick="showInfo()">ⓘ MORE INFO</button>
+
+        <button class="more" onclick="showInfo()">
+          ⓘ MORE INFO
+        </button>
+
       </div>
     </section>
 
+    <!-- MOVIE CATALOG -->
     <section class="catalog">
 
       <h2 id="trending">Trending Now</h2>
+
       <div class="cards" id="trendingMovies">
         <p class="catalog-status">Loading movies...</p>
       </div>
 
       <h2 id="movies">Popular Movies</h2>
+
       <div class="cards" id="popularMovies">
         <p class="catalog-status">Loading movies...</p>
       </div>
 
       <h2 id="series">More to Explore</h2>
+
       <div class="cards" id="moreMovies">
         <p class="catalog-status">Loading movies...</p>
       </div>
 
     </section>
 
+    <!-- FOOTER -->
     <footer>NETFLIX</footer>
+
   </main>
 
+  <!-- FULLSCREEN MOVIE PLAYER -->
   <div id="player">
-    <button id="closePlayer" onclick="closeMovie()" aria-label="Close player">✕</button>
-    <video id="moviePlayer" controls playsinline></video>
+
+    <button
+      id="closePlayer"
+      onclick="closeMovie()"
+      aria-label="Close player">
+      ✕
+    </button>
+
+    <video
+      id="moviePlayer"
+      controls
+      playsinline
+      preload="metadata">
+    </video>
+
     <div id="movieTitle"></div>
+
   </div>
 
-  <script src="./script.js"></script>
+  <!-- SCRIPT -->
+  <script src="./script.js?v=3"></script>
+
 </body>
 </html>
