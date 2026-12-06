@@ -1,4 +1,10 @@
 
+// ============================================
+// KILLA CLOUD TV - MOVIE CATALOG
+// Sources: Internet Archive + Wikimedia Commons
+// File: script.js
+// ============================================
+
 const loading = document.getElementById("loading");
 const intro = document.getElementById("intro");
 const profiles = document.getElementById("profiles");
@@ -13,10 +19,11 @@ const popularMovies = document.getElementById("popularMovies");
 const moreMovies = document.getElementById("moreMovies");
 
 let movies = [];
+let catalogLoaded = false;
 
-// ------------------------------
-// INTRO VIDEO
-// ------------------------------
+// ============================================
+// INTRO
+// ============================================
 
 function startNetflix() {
     if (loading) loading.classList.add("hidden");
@@ -25,64 +32,65 @@ function startNetflix() {
 
 if (intro) {
     intro.addEventListener("ended", startNetflix);
-
     intro.addEventListener("error", startNetflix);
 
-    intro.addEventListener("click", () => {
-        intro.play().catch(() => startNetflix());
-    });
-
     intro.play().catch(() => {
-        intro.addEventListener("click", startNetflix, { once: true });
+        intro.addEventListener("click", () => {
+            intro.play().catch(startNetflix);
+        }, { once: true });
     });
 } else {
     startNetflix();
 }
 
-// ------------------------------
+// ============================================
 // PROFILE
-// ------------------------------
+// ============================================
 
 function selectProfile() {
     if (profiles) profiles.classList.add("hidden");
     if (app) app.classList.remove("hidden");
 
-    loadMovies();
+    if (!catalogLoaded) {
+        catalogLoaded = true;
+        loadMovies();
+    }
 }
 
-// ------------------------------
+// ============================================
 // DURATION
-// ------------------------------
+// ============================================
 
 function parseDuration(value) {
     if (value === undefined || value === null) return 0;
 
     const text = String(value).trim();
 
-    // Format: 1:25:30
+    // HH:MM:SS
     if (/^\d+:\d{1,2}:\d{1,2}$/.test(text)) {
-        const parts = text.split(":").map(Number);
-        return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        const p = text.split(":").map(Number);
+        return p[0] * 3600 + p[1] * 60 + p[2];
     }
 
-    // Format: 85:30
+    // MM:SS
     if (/^\d+:\d{1,2}$/.test(text)) {
-        const parts = text.split(":").map(Number);
-        return parts[0] * 60 + parts[1];
+        const p = text.split(":").map(Number);
+        return p[0] * 60 + p[1];
     }
 
-    // Format: 1 hour 25 minutes
-    const hours = text.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i);
-    const minutes = text.match(/(\d+(?:\.\d+)?)\s*(?:minutes?|mins?|m)\b/i);
+    // Example: 1 h 45 min 34 s
+    const h = text.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i);
+    const m = text.match(/(\d+(?:\.\d+)?)\s*(?:minutes?|mins?|min|m)\b/i);
+    const s = text.match(/(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|sec|s)\b/i);
 
-    if (hours || minutes) {
+    if (h || m || s) {
         return (
-            (hours ? Number(hours[1]) * 3600 : 0) +
-            (minutes ? Number(minutes[1]) * 60 : 0)
+            (h ? Number(h[1]) * 3600 : 0) +
+            (m ? Number(m[1]) * 60 : 0) +
+            (s ? Number(s[1]) : 0)
         );
     }
 
-    // Numeric runtime is interpreted as seconds
     const number = Number(text);
     return Number.isFinite(number) ? number : 0;
 }
@@ -93,42 +101,55 @@ function formatDuration(seconds) {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
 
-    if (hours > 0) {
-        return `${hours}h ${minutes}min`;
-    }
-
-    return `${minutes} min`;
+    return hours > 0
+        ? `${hours}h ${minutes}min`
+        : `${minutes} min`;
 }
 
-// ------------------------------
+// ============================================
 // INTERNET ARCHIVE
-// ------------------------------
+// ============================================
 
-async function searchArchive() {
-    const query =
-        'mediatype:movies AND licenseurl:*publicdomain*';
+async function loadInternetArchive() {
+    const queries = [
+        "mediatype:movies AND licenseurl:*publicdomain*",
+        "mediatype:movies AND licenseurl:*creativecommons.org*"
+    ];
 
-    const url =
-        "https://archive.org/advancedsearch.php?q=" +
-        encodeURIComponent(query) +
-        "&fl[]=identifier&fl[]=title&fl[]=year&rows=40&page=1&output=json";
+    const allItems = [];
 
-    const response = await fetch(url);
+    for (const query of queries) {
+        try {
+            const url =
+                "https://archive.org/advancedsearch.php?q=" +
+                encodeURIComponent(query) +
+                "&fl[]=identifier&fl[]=title&fl[]=year&rows=50&page=1&output=json";
 
-    if (!response.ok) {
-        throw new Error("Nu s-a putut accesa Internet Archive.");
+            const response = await fetch(url);
+            if (!response.ok) continue;
+
+            const data = await response.json();
+            allItems.push(...(data.response?.docs || []));
+        } catch (error) {
+            console.warn("Internet Archive:", error);
+        }
     }
 
-    const data = await response.json();
+    const unique = [
+        ...new Map(allItems.map(item => [item.identifier, item])).values()
+    ];
 
-    return data.response?.docs || [];
+    const results = await Promise.allSettled(
+        unique.map(getArchiveMovie)
+    );
+
+    return results
+        .filter(result => result.status === "fulfilled")
+        .map(result => result.value)
+        .filter(Boolean);
 }
 
-// ------------------------------
-// GET MOVIE DETAILS
-// ------------------------------
-
-async function getMovie(item) {
+async function getArchiveMovie(item) {
     try {
         const response = await fetch(
             `https://archive.org/metadata/${encodeURIComponent(item.identifier)}`
@@ -143,122 +164,220 @@ async function getMovie(item) {
             metadata.licenseurl || metadata.rights || ""
         ).toLowerCase();
 
-        const isAllowed =
+        const allowed =
             license.includes("publicdomain") ||
             license.includes("public domain") ||
-            license.includes("creativecommons.org/publicdomain/zero") ||
-            license.includes("creativecommons.org/licenses/zero");
+            license.includes("creativecommons.org/licenses/") ||
+            license.includes("creativecommons.org/publicdomain/");
 
-        if (!isAllowed) return null;
+        if (!allowed) return null;
 
-        const files = data.files || [];
-
-        const videoFile = files
+        const files = (data.files || [])
             .filter(file => {
                 const name = String(file.name || "").toLowerCase();
 
                 return (
-                    name.endsWith(".mp4") &&
+                    /\.(mp4|webm|ogv|ogg)$/.test(name) &&
                     !name.includes("sample") &&
                     !name.includes("trailer") &&
                     !name.includes("preview") &&
                     !name.includes("_meta")
                 );
             })
-            .sort((a, b) => {
-                return Number(b.size || 0) - Number(a.size || 0);
-            })[0];
+            .sort((a, b) => Number(b.size || 0) - Number(a.size || 0));
 
+        const videoFile = files[0];
         if (!videoFile) return null;
 
-        // Folosim runtime-ul din metadate, nu dimensiunea fișierului.
+        const title = metadata.title || item.title || item.identifier;
         const duration = parseDuration(metadata.runtime);
 
-        const title =
-            metadata.title ||
-            item.title ||
-            item.identifier;
-
-        const year =
-            metadata.year ||
-            item.year ||
-            "";
-
-        const videoURL =
-            `https://archive.org/download/${encodeURIComponent(item.identifier)}/${videoFile.name
-                .split("/")
-                .map(encodeURIComponent)
-                .join("/")}`;
-
-        const poster =
-            `https://archive.org/services/img/${encodeURIComponent(item.identifier)}`;
-
         return {
-            id: item.identifier,
+            id: "ia-" + item.identifier,
             title,
-            year,
+            year: metadata.year || item.year || "",
             duration,
-            videoURL,
-            poster
+            videoURL:
+                `https://archive.org/download/${encodeURIComponent(item.identifier)}/` +
+                videoFile.name.split("/").map(encodeURIComponent).join("/"),
+            poster:
+                `https://archive.org/services/img/${encodeURIComponent(item.identifier)}`,
+            source: "Internet Archive",
+            sourcePage: `https://archive.org/details/${encodeURIComponent(item.identifier)}`
         };
     } catch (error) {
-        console.warn("Filmul nu a putut fi încărcat:", item.identifier, error);
+        console.warn("Archive movie error:", item.identifier, error);
         return null;
     }
 }
 
-// ------------------------------
-// LOAD MOVIES
-// ------------------------------
+// ============================================
+// WIKIMEDIA COMMONS
+// ============================================
+
+async function loadCommonsCategory(category) {
+    try {
+        const params = new URLSearchParams({
+            action: "query",
+            format: "json",
+            origin: "*",
+            generator: "categorymembers",
+            gcmtitle: category,
+            gcmtype: "file",
+            gcmlimit: "40",
+            prop: "imageinfo",
+            iiprop: "url|size|extmetadata",
+            iiurlwidth: "400"
+        });
+
+        const response = await fetch(
+            "https://commons.wikimedia.org/w/api.php?" + params
+        );
+
+        if (!response.ok) return [];
+
+        const data = await response.json();
+        const pages = Object.values(data.query?.pages || {});
+
+        return pages.map(page => {
+            const info = page.imageinfo?.[0];
+            if (!info || !info.url) return null;
+
+            const name = page.title || "";
+            const extension = name.split(".").pop().toLowerCase();
+
+            if (!["webm", "ogv", "ogg", "mp4"].includes(extension)) {
+                return null;
+            }
+
+            const meta = info.extmetadata || {};
+
+            const license = String(
+                meta.LicenseShortName?.value ||
+                meta.UsageTerms?.value ||
+                ""
+            ).toLowerCase();
+
+            const isAllowed =
+                license.includes("public domain") ||
+                license.includes("cc0") ||
+                license.includes("creative commons") ||
+                license.includes("cc by");
+
+            if (!isAllowed) return null;
+
+            const duration =
+                parseDuration(meta.Duration?.value) ||
+                parseDuration(meta.MediaDuration?.value);
+
+            const cleanTitle = name
+                .replace(/^File:/, "")
+                .replace(/\.(webm|ogv|ogg|mp4)$/i, "")
+                .replace(/_/g, " ");
+
+            return {
+                id: "commons-" + name,
+                title: cleanTitle,
+                year: "",
+                duration,
+                videoURL: info.url,
+                poster: info.thumburl || "",
+                source: "Wikimedia Commons",
+                sourcePage: info.descriptionurl || ""
+            };
+        }).filter(Boolean);
+
+    } catch (error) {
+        console.warn("Wikimedia Commons:", error);
+        return [];
+    }
+}
+
+async function loadWikimediaCommons() {
+    const categories = [
+        "Category:Videos of films in the public domain",
+        "Category:Films in the public domain"
+    ];
+
+    const results = await Promise.all(
+        categories.map(loadCommonsCategory)
+    );
+
+    const allMovies = results.flat();
+
+    return [
+        ...new Map(allMovies.map(movie => [movie.id, movie])).values()
+    ];
+}
+
+// ============================================
+// LOAD BOTH SOURCES
+// ============================================
 
 async function loadMovies() {
-    if (!trendingMovies) return;
-
-    trendingMovies.innerHTML = "<p>Se încarcă filmele...</p>";
+    if (trendingMovies) {
+        trendingMovies.innerHTML = "<p>Se încarcă filmele...</p>";
+    }
 
     if (popularMovies) popularMovies.innerHTML = "";
     if (moreMovies) moreMovies.innerHTML = "";
 
     try {
-        const results = await searchArchive();
+        const [archiveMovies, commonsMovies] = await Promise.all([
+            loadInternetArchive(),
+            loadWikimediaCommons()
+        ]);
 
-        const checked = await Promise.all(
-            results.map(item => getMovie(item))
-        );
+        const combined = [
+            ...archiveMovies,
+            ...commonsMovies
+        ];
 
-        // Păstrăm și filmele scurte.
-        // Cele cu durată necunoscută ajung la final.
-        movies = checked
-            .filter(Boolean)
-            .sort((a, b) => {
-                return b.duration - a.duration;
-            });
+        // Remove duplicates.
+        const unique = [
+            ...new Map(
+                combined.map(movie => [
+                    movie.title.toLowerCase().trim(),
+                    movie
+                ])
+            ).values()
+        ];
+
+        // Longest movies first.
+        movies = unique.sort((a, b) => {
+            return b.duration - a.duration;
+        });
 
         if (movies.length === 0) {
-            trendingMovies.innerHTML =
-                "<p>Nu am găsit filme disponibile momentan.</p>";
+            if (trendingMovies) {
+                trendingMovies.innerHTML =
+                    "<p>Nu am găsit filme disponibile momentan.</p>";
+            }
             return;
         }
 
         renderMovies();
-    } catch (error) {
-        console.error(error);
 
-        trendingMovies.innerHTML =
-            "<p>Nu s-au putut încărca filmele. Reîncarcă pagina.</p>";
+    } catch (error) {
+        console.error("Catalog error:", error);
+
+        if (trendingMovies) {
+            trendingMovies.innerHTML =
+                "<p>Catalogul nu s-a putut încărca. Încearcă din nou.</p>";
+        }
     }
 }
 
-// ------------------------------
+// ============================================
 // MOVIE CARDS
-// ------------------------------
+// ============================================
 
 function createMovieCard(movie, index) {
     const card = document.createElement("div");
     card.className = "movie-card";
 
     const image = document.createElement("img");
-    image.src = movie.poster;
+    image.src = movie.poster || "";
     image.alt = movie.title;
     image.loading = "lazy";
 
@@ -278,29 +397,32 @@ function createMovieCard(movie, index) {
         formatDuration(movie.duration)
     ].filter(Boolean).join(" • ");
 
+    const source = document.createElement("small");
+    source.textContent = movie.source;
+
     const button = document.createElement("button");
     button.textContent = "▶ Play";
-    button.addEventListener("click", () => openMovie(index));
+    button.addEventListener("click", event => {
+        event.stopPropagation();
+        openMovie(index);
+    });
 
     overlay.appendChild(title);
     overlay.appendChild(details);
+    overlay.appendChild(source);
     overlay.appendChild(button);
 
     card.appendChild(image);
     card.appendChild(overlay);
 
-    card.addEventListener("click", event => {
-        if (event.target !== button) {
-            openMovie(index);
-        }
-    });
+    card.addEventListener("click", () => openMovie(index));
 
     return card;
 }
 
-// ------------------------------
-// RENDER CATALOG
-// ------------------------------
+// ============================================
+// CATALOG ROWS
+// ============================================
 
 function renderRow(container, list) {
     if (!container) return;
@@ -314,19 +436,19 @@ function renderRow(container, list) {
 }
 
 function renderMovies() {
-    // Primul rând: cele mai lungi filme.
+    // First row: longest films.
     renderRow(trendingMovies, movies.slice(0, 10));
 
-    // Al doilea rând: următoarele filme.
+    // Second row.
     renderRow(popularMovies, movies.slice(10, 20));
 
-    // Al treilea rând: restul filmelor, inclusiv cele scurte.
+    // Third row: remaining films, including short films.
     renderRow(moreMovies, movies.slice(20));
 }
 
-// ------------------------------
+// ============================================
 // PLAYER
-// ------------------------------
+// ============================================
 
 function openMovie(index) {
     const movie = movies[index];
@@ -342,7 +464,7 @@ function openMovie(index) {
     player.classList.add("active");
 
     moviePlayer.play().catch(error => {
-        console.warn("Redarea automată nu a pornit:", error);
+        console.warn("Autoplay blocked or format unsupported:", error);
     });
 }
 
@@ -356,9 +478,9 @@ function closeMovie() {
     player.classList.remove("active");
 }
 
-// ------------------------------
+// ============================================
 // HERO BUTTONS
-// ------------------------------
+// ============================================
 
 function playTrailer() {
     if (movies.length > 0) {
@@ -370,25 +492,17 @@ function playTrailer() {
 
 function showInfo() {
     alert(
-        "Killa Cloud TV\n\nFilme disponibile direct în playerul Netflix."
+        "Killa Cloud TV\n\n" +
+        "Filme din Internet Archive și Wikimedia Commons."
     );
 }
 
-// ------------------------------
+// ============================================
 // KEYBOARD
-// ------------------------------
+// ============================================
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
         closeMovie();
     }
 });
-
-// ------------------------------
-// INITIAL LOAD
-// ------------------------------
-
-// Dacă intro-ul lipsește, afișăm profilul.
-if (!intro) {
-    startNetflix();
-}
