@@ -1,129 +1,102 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Killa Cloud TV</title>
-    <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Killa Cloud TV</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
+  <!-- INTRO VIDEO -->
+  <div id="loading">
+    <video id="intro" autoplay muted playsinline>
+      <source src="./video.mp4" type="video/mp4">
+    </video>
+  </div>
 
-    <!-- INTRO -->
-    <div id="loading">
-        <video id="intro" autoplay muted playsinline>
-            <source src="./video.mp4" type="video/mp4">
-        </video>
-        <button id="skipIntro">Skip intro</button>
-    </div>
+  <!-- PROFILE SELECTOR -->
+  <section id="profiles" class="hidden">
+    <h1>Who's watching?</h1>
+    <button class="profile-card" type="button" onclick="selectProfile()">
+      <span class="profile-avatar">K</span>
+      <span class="profile-name">Killa Cloud TV</span>
+    </button>
+  </section>
 
-    <!-- PROFILE -->
-    <section id="profiles" class="hidden">
-        <h1>Who's watching?</h1>
-        <div class="profile-card" onclick="selectProfile()">
-            <div class="profile-avatar">K</div>
-            <p>Killa Cloud TV</p>
+  <!-- MAIN NETFLIX-STYLE HOME -->
+  <main id="app" class="hidden">
+    <header class="header">
+      <a class="logo" href="#home">KILLA CLOUD</a>
+      <nav aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#trending">Trending</a>
+        <a href="#popular">Movies</a>
+        <a href="#more">More</a>
+      </nav>
+      <div class="profile-small" aria-label="Killa Cloud profile">K</div>
+    </header>
+
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <span class="tag">KILLA CLOUD ORIGINALS</span>
+        <h1>THE NEXT<br>CHAPTER.</h1>
+        <p>Discover movies worth watching.</p>
+        <div class="hero-actions">
+          <button class="primary-button" type="button" onclick="scrollToMovies()">▶ Explore movies</button>
+          <button class="secondary-button" type="button" onclick="showInfo()">ⓘ More information</button>
         </div>
+      </div>
     </section>
 
-    <!-- MAIN APP -->
-    <main id="app" class="hidden">
+    <section class="catalog" id="trending">
+      <div class="section-heading">
+        <h2>Trending Now</h2>
+        <p>Movies people are discovering</p>
+      </div>
+      <div class="cards" id="trendingMovies"><p class="loading-label">Loading movies...</p></div>
+    </section>
 
-        <header class="header">
-            <div class="logo">KILLA CLOUD</div>
+    <section class="catalog" id="popular">
+      <div class="section-heading">
+        <h2>Popular Movies</h2>
+        <p>Full-length movies available to watch</p>
+      </div>
+      <div class="cards" id="popularMovies"><p class="loading-label">Loading movies...</p></div>
+    </section>
 
-            <nav>
-                <a href="#home">Home</a>
-                <a href="#movies">Movies</a>
-                <a href="#music">Music</a>
-            </nav>
+    <section class="catalog" id="more">
+      <div class="section-heading">
+        <h2>More to Explore</h2>
+        <p>More movies for your next movie night</p>
+      </div>
+      <div class="cards" id="moreMovies"><p class="loading-label">Loading movies...</p></div>
+    </section>
 
-            <div class="profile-small">K</div>
-        </header>
+    <footer>
+      <div class="logo">KILLA CLOUD TV</div>
+      <p>Entertainment for everyone.</p>
+      <p class="copyright">© 2026 Killa Cloud TV</p>
+    </footer>
+  </main>
 
-        <!-- HERO -->
-        <section class="hero" id="home">
-            <div class="hero-content">
-                <span class="tag">KILLA CLOUD ORIGINALS</span>
-                <h1>YOUR NEXT<br>FAVORITE MOVIE.</h1>
-                <p>Movies, entertainment and music in one place.</p>
-                <button class="primary-button" onclick="scrollToMovies()">
-                    Explore Movies
-                </button>
-            </div>
-        </section>
-
-        <!-- MOVIES -->
-        <section class="catalog" id="movies">
-            <div class="section-heading">
-                <div>
-                    <h2>Popular Movies</h2>
-                    <p>Full movies from official YouTube publishers</p>
-                </div>
-            </div>
-
-            <div class="movie-grid" id="movieGrid"></div>
-
-            <a class="more-link"
-               href="https://www.youtube.com/@FilmRiseMovies"
-               target="_blank" rel="noopener">
-                Explore more movies on FilmRise →
-            </a>
-        </section>
-
-        <!-- MUSIC -->
-        <section class="catalog music-section" id="music">
-            <div class="section-heading">
-                <div>
-                    <h2>MUSIC</h2>
-                    <p>Nightcore, electronic and English music</p>
-                </div>
-            </div>
-
-            <div class="music-grid" id="musicGrid"></div>
-
-            <div class="music-player">
-                <div id="musicNowPlaying">Select a song</div>
-                <audio id="musicPlayer" controls preload="none"></audio>
-            </div>
-
-            <a class="more-link"
-               href="https://www.youtube.com/results?search_query=nightcore+lyrics"
-               target="_blank" rel="noopener">
-                Discover more music on YouTube →
-            </a>
-        </section>
-
-        <footer>
-            <div class="logo">KILLA CLOUD TV</div>
-            <p>Entertainment for everyone.</p>
-            <p class="copyright">© 2026 Killa Cloud TV</p>
-        </footer>
-    </main>
-
-    <!-- YOUTUBE MOVIE PLAYER -->
-    <div id="player" class="player-overlay">
-        <button class="close-player" onclick="closeMovie()">✕</button>
-
-        <div class="player-content">
-            <h2 id="movieTitle"></h2>
-            <div class="video-container">
-                <iframe
-                    id="youtubePlayer"
-                    src=""
-                    title="YouTube movie player"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allowfullscreen>
-                </iframe>
-            </div>
-            <p class="player-note">
-                Playback is provided by YouTube.
-            </p>
-        </div>
+  <!-- MOVIE PLAYER -->
+  <div id="player" aria-hidden="true">
+    <button id="closePlayer" type="button" onclick="closeMovie()" aria-label="Close player">✕</button>
+    <div class="player-inner">
+      <video id="moviePlayer" controls playsinline preload="metadata"></video>
+      <div id="movieTitle"></div>
     </div>
+  </div>
 
-    <script src="./script.js"></script>
+  <div id="infoModal" class="info-modal" aria-hidden="true">
+    <div class="info-box">
+      <button type="button" class="info-close" onclick="closeInfo()" aria-label="Close">✕</button>
+      <h2>Killa Cloud TV</h2>
+      <p>Browse a collection of movies that are marked as public domain or openly licensed by their source.</p>
+    </div>
+  </div>
+
+  <script src="./script.js?v=4"></script>
 </body>
 </html>
